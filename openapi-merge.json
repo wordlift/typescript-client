@@ -40,9 +40,6 @@
       "inputFile": "./api/inspector.yaml"
     },
     {
-      "inputFile": "./api/content-generation.yaml"
-    },
-    {
       "inputFile": "./api/seo-score.yaml"
     }
   ],
