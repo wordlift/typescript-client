@@ -29,12 +29,3 @@ index abedf0b..4ac95f1 100644
        parameters:
          - name: u
            in: query
-@@ -3471,7 +3471,7 @@ paths:
-       tags:
-         - Content Generation Records
-     put:
--      operationId: updateRecord
-+      operationId: updateContentGenerationRecord
-       parameters:
-         - description: The Content Generation id.
-           in: path
