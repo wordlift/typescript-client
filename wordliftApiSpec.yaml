@@ -1,18 +1,14 @@
 openapi: 3.0.3
 info:
-  title: Embeddings API
+  title: WordLift Agent API
+  description: API for interacting with the WordLift Agent
   version: 1.0.0
-servers: []
+servers:
+  - url: 'https://api.wordlift.io/agent'
+    description: WordLift Agent API
 security:
   - ApiKey: []
 tags:
-  - name: Embeddings
-  - name: Autocomplete
-    description: Find entities in Linked Data or Knowledge Graph by partial match.
-  - name: Entities
-    description: Manage entities in Knowledge Graphs
-  - name: Dataset
-    description: Manage Entities (legacy)
   - name: Analysis
     description: >-
       Analyse content and extract entities from Linked Data and Knowledge
@@ -23,22 +19,25 @@ tags:
     description: Perform content analysis.
   - name: Content Expansions
     description: Expand Content.
-  - name: Sitemap Generator
-    description: Generate sitemaps using GraphQL queries to WordLift KG.
-  - name: Web Asyncs responses
-    description: Retrieve Web Async data.
-  - name: Long Tails
-    description: Research long tail opportunities.
-  - name: Web Asyncs metadata
-    description: Operation on asynchronous calls.
   - name: Classifications
     description: Unsupervised text classification.
+  - name: Embeddings
   - name: Plugin Events
     description: >-
       Record and query for events raised by the WordLift Plugin in order to
       analyze KPI data.
   - name: GraphQL
     description: Query Knowledge Graphs using GraphQL
+  - name: Microdata
+    description: Converts any microdata found on a web page to JSON-LD.
+  - name: Inspector
+    description: Inspect a web page URL
+  - name: Web Asyncs responses
+    description: Retrieve Web Async data.
+  - name: Long Tails
+    description: Research long tail opportunities.
+  - name: Web Asyncs metadata
+    description: Operation on asynchronous calls.
   - description: Get Account Information
     name: Account
   - description: Import Botify Crawl data to KG
@@ -95,431 +94,49 @@ tags:
     name: Merchants
   - description: Synchronize Products from the Merchant Feed
     name: Merchant Syncs
-  - name: Summarizations
-    description: Create a generic text summarization
-  - name: Microdata
-    description: Converts any microdata found on a web page to JSON-LD.
-  - name: Inspector
-    description: Inspect a web page URL
-  - description: List fields from graphql query.
-    name: Content Generation Fields
-  - description: Render the given prompt template.
-    name: Content Generation Renders
-  - description: Manage content generation syncs.
-    name: Content Generation Syncs
-  - description: Operations on Q&A smart content projects.
-    name: QuestionsAndAnswers
-  - description: Manage content generation records.
-    name: Content Generation Records
-  - description: Operations on Word biases connected to prompts.
-    name: Content Generation Word biases
-  - description: Operations on Content Generation projects.
-    name: Content Generations
-  - description: Manage validation rules for Generative AI projects.
-    name: Rules
-  - description: Generation completions.
-    name: Content Generation Completion
-  - description: List the available linguistic models.
-    name: Content Generation Models
-  - description: Export Content Generation Records in text/csv format.
-    name: Content Generation Records Export
-  - description: Manage Presets
-    name: Content Generation Presets
-  - description: Manage content generation stats.
-    name: Content Generation Stats
+  - name: Autocomplete
+    description: Find entities in Linked Data or Knowledge Graph by partial match.
+  - name: Entities
+    description: Manage entities in Knowledge Graphs
+  - name: Dataset
+    description: Manage Entities (legacy)
   - name: SEO Scores
     description: Create a SEO Score
+  - name: Sitemap Generator
+    description: Generate sitemaps using GraphQL queries to WordLift KG.
+  - name: Summarizations
+    description: Create a generic text summarization
 paths:
-  /api/embeddings:
+  /ask:
     post:
-      responses: {}
       tags:
-        - Embeddings
-      operationId: create_embeddings
-      summary: Create Embeddings
-      description: Create Embeddings
-      parameters: []
+        - Agent
+      summary: Ask Request
+      description: >-
+        Interact with the WordLift Agent to process a message and receive an
+        AI-driven response.
+      operationId: ask_request_api_ask_post
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateEmbeddingsInput'
-        required: true
-  /entities:
-    get:
-      tags:
-        - Entities
-      summary: Get
-      description: Get entities with the provided ids.
-      operationId: getEntities
-      parameters:
-        - name: id
-          in: query
-          description: 'One or more ids, in the form of URLs.'
-          required: true
-          schema:
-            uniqueItems: true
-            type: array
-            items:
-              type: string
-              format: uri
-        - name: include_children
-          in: query
-          description: >-
-            Whether to return all the entities whose ids start with the provided
-            ids, by default false.
-          required: false
-          schema:
-            type: string
-            default: 'false'
-        - name: include_referenced
-          in: query
-          description: >-
-            Whether to return all the referenced entities (e.g. in
-            `schema:mentions`), by default false.
-          required: false
-          schema:
-            type: string
-            default: 'false'
-        - name: include_private
-          in: query
-          description: >-
-            Whether to return private properties, requires an authenticated
-            request, by default false.
-          required: false
-          schema:
-            type: string
-            default: 'false'
-      responses:
-        '200':
-          description: Success
-          content:
-            application/ld+json:
-              schema:
-                type: string
-            application/rdf+xml:
-              schema:
-                type: string
-            text/turtle:
-              schema:
-                type: string
-        '412':
-          description: Invalid request parameters
-      security:
-        - ApiKey: []
-    put:
-      tags:
-        - Entities
-      summary: Update (or create)
-      description: Create or update entities by using the provided ids.
-      operationId: createOrUpdateEntities
-      requestBody:
-        content:
-          application/ld+json:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
-          application/rdf+xml:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
-          text/turtle:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
+              $ref: '#/components/schemas/AskRequest'
         required: true
       responses:
         '200':
-          description: Success
-        '412':
-          description: Invalid request parameters
-      security:
-        - ApiKey: []
-    post:
-      tags:
-        - Entities
-      summary: Create
-      description: Create new entities by automatically generating their id.
-      operationId: createEntities
-      requestBody:
-        content:
-          application/ld+json:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
-          application/rdf+xml:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
-          text/turtle:
-            schema:
-              type: string
-              description: 'The entity request, containing the actual semantic data.'
-        required: true
-      responses:
-        '200':
-          description: Success
-          content:
-            application/ld+json:
-              schema:
-                type: string
-            application/rdf+xml:
-              schema:
-                type: string
-            text/turtle:
-              schema:
-                type: string
-        '412':
-          description: Invalid request parameters
-      security:
-        - ApiKey: []
-    delete:
-      tags:
-        - Entities
-      summary: Delete
-      description: Delete entities with the provided ids.
-      operationId: deleteEntities
-      parameters:
-        - name: id
-          in: query
-          description: 'One or more ids, in the form of URLs.'
-          required: true
-          schema:
-            uniqueItems: true
-            type: array
-            items:
-              type: string
-              format: uri
-        - name: include_children
-          in: query
-          description: >-
-            Whether to delete all the entities whose ids start with the provided
-            ids, by default false.
-          required: false
-          schema:
-            type: string
-            default: 'false'
-        - name: include_referenced
-          in: query
-          description: >-
-            Whether to delete all the referenced entities (e.g. in
-            `schema:mentions`), by default false.
-          required: false
-          schema:
-            type: string
-            default: 'false'
-      responses:
-        '200':
-          description: Success
-        '412':
-          description: Invalid request parameters
-      security:
-        - ApiKey: []
-    patch:
-      tags:
-        - Entities
-      summary: Patch Entity
-      description: Patch entity
-      operationId: patchEntities
-      parameters:
-        - name: id
-          in: query
-          description: Entity id.
-          required: true
-          schema:
-            type: string
-            format: uri
-      requestBody:
-        content:
-          application/json-patch+json:
-            schema:
-              type: array
-              description: 'The entity request, containing the actual semantic data.'
-              items:
-                $ref: '#/components/schemas/EntityPatchRequest'
-        required: true
-      responses:
-        '200':
-          description: Success
-          content:
-            application/ld+json:
-              schema:
-                type: string
-            application/rdf+xml:
-              schema:
-                type: string
-            text/turtle:
-              schema:
-                type: string
-        '412':
-          description: Invalid request parameters
-      security:
-        - ApiKey: []
-  /dataset/batch:
-    post:
-      tags:
-        - Dataset
-      summary: Create or update many
-      description: Create or update many entities in the Knowledge Graph.
-      operationId: createOrUpdateEntities_1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              description: A list of requests
-              items:
-                $ref: '#/components/schemas/BatchRequest'
-        required: true
-      responses:
-        '200':
-          description: Success
+          description: Successful Response
           content:
             application/json:
               schema:
-                type: object
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - ApiKey: []
-  /dataset:
-    post:
-      tags:
-        - Dataset
-      summary: Create or update one
-      description: Create or update an entity in the Knowledge Graph.
-      operationId: createOrUpdateEntity
-      parameters:
-        - name: uri
-          in: query
-          description: The entity's URI
-          required: true
-          schema:
-            type: string
-        - name: private
-          in: query
-          description: Whether the entity should be hidden from Linked Data and GraphQL
-          required: false
-          schema:
-            type: boolean
-            default: true
-          example: true
-      requestBody:
-        content:
-          application/ld+json:
-            schema:
-              type: string
-              description: The structured data as a JSON-LD representation
-        required: true
-      responses:
-        '200':
-          description: Success
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - ApiKey: []
-    delete:
-      tags:
-        - Dataset
-      summary: Delete one
-      description: Delete an entity from the Knowledge Graph.
-      operationId: deleteEntity
-      parameters:
-        - name: uri
-          in: query
-          description: The URI of the entity to delete.
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Success
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - ApiKey: []
-  /autocomplete:
-    get:
-      tags:
-        - Autocomplete
-      summary: Get
-      description: >-
-        The autocomplete endpoint suggests entities from Linked Data that match
-        the provided query.
-      operationId: get
-      parameters:
-        - name: query
-          in: query
-          description: Autocomplete query
-          required: true
-          schema:
-            type: string
-        - name: language
-          in: query
-          description: '2-letter language code, e.g. ''en''.'
-          required: true
-          schema:
-            type: string
-        - name: scope
-          in: query
-          description: Scope
-          required: false
-          schema:
-            type: string
-            default: cloud
-            enum:
-              - cloud
-        - name: limit
-          in: query
-          description: Maximum number of results. By default 10.
-          required: false
-          schema:
-            type: string
-            default: '10'
-        - name: exclude
-          in: query
-          description: List of entity URIs to exclude.
-          required: false
-          schema:
-            uniqueItems: true
-            type: array
-            items:
-              type: string
-      responses:
-        '200':
-          description: Success
+                $ref: '#/components/schemas/AskResponse'
+        '422':
+          description: Validation Error
           content:
-            '*/*':
+            application/json:
               schema:
-                $ref: '#/components/schemas/AutocompleteResult'
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
+                $ref: '#/components/schemas/HTTPValidationError'
       security:
-        - ApiKey: []
-  /dataset/all:
-    delete:
-      tags:
-        - Dataset
-      summary: Delete all
-      description: Delete all the entities in the Knowledge Graph.
-      operationId: deleteAllEntities
-      responses:
-        '200':
-          description: Success
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - ApiKey: []
+        - APIKeyHeader: []
   /v2/analyze:
     post:
       tags:
@@ -702,15 +319,168 @@ paths:
                 $ref: '#/components/schemas/AnalysesResponse'
       security:
         - ApiKey: []
-  /build:
+  /classification/classify:
     post:
       tags:
-        - Sitemap Generator
-      summary: Generate Sitemap
-      description: >
-        Generates a sitemap from a GraphQL query to WordLift KG. You must
-        provide a valid GraphQL query as the request body.
-      operationId: generateSitemap
+        - Classifications
+      summary: Create
+      description: Classify the text to provided categories
+      operationId: classifyUsingPost
+      parameters:
+        - name: lang
+          in: query
+          description: Language code
+          schema:
+            type: string
+            default: en
+        - name: multi_class
+          in: query
+          description: >-
+            When set to true the scores will be independent, each will fall
+            between 0 and 1
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        description: body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/ClassificationResponse'
+        '201':
+          description: Created
+          content: {}
+        '401':
+          description: Unauthorized
+          content: {}
+        '403':
+          description: Forbidden
+          content: {}
+        '404':
+          description: Not Found
+          content: {}
+      x-codegen-request-body-name: body
+      security:
+        - ApiKey: []
+  /api/embeddings:
+    post:
+      responses: {}
+      tags:
+        - Embeddings
+      operationId: create_embeddings
+      summary: Create Embeddings
+      description: Create Embeddings
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEmbeddingsInput'
+        required: true
+  /plugin/events:
+    get:
+      tags:
+        - Plugin Events
+      summary: List
+      description: List the events bound to the authenticated account.
+      operationId: listEvents
+      parameters:
+        - name: url
+          in: query
+          description: URLs to return
+          required: false
+          schema:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+        - name: date_greater_than
+          in: query
+          description: >-
+            Event datetime filter to return events with date greater than the
+            parameter
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: date_less_than
+          in: query
+          description: >-
+            Event datetime filter to return events with date less than the
+            parameter
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: cursor
+          in: query
+          description: The pagination cursor
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: The maximum number of results
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response1'
+        '401':
+          description: Authentication failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response1'
+      security:
+        - ApiKey: []
+    post:
+      tags:
+        - Plugin Events
+      summary: Create
+      description: Create an event
+      operationId: createEvent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request1'
+        required: true
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '401':
+          description: Authentication failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+      security:
+        - ApiKey: []
+  /fact-check/score:
+    post:
+      summary: Submit a fact-checking request
+      operationId: submitFactCheck
+      tags:
+        - Fact Check
       requestBody:
         required: true
         content:
@@ -721,60 +491,170 @@ paths:
                 query:
                   type: string
                   example: >-
-                    { foodEstablishments { name: string(name: "schema:name")
-                    url: string(name: "schema:url") }}
-                operationName:
-                  type: string
-                  example: Operations
+                    Aristotele said 'It is the mark of an educated mind to be
+                    able to entertain a thought without accepting it.'
       responses:
         '200':
-          description: Successful response
+          description: Fact-checking result
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  sitemap:
+                  response:
                     type: string
-                    description: The generated sitemap in XML format.
-        '400':
-          description: Bad Request
-        '401':
-          description: Unauthorized
-        '500':
-          description: Internal Server Error
-      security:
-        - ApiKey: []
-  /ask:
+                    example: |-
+                      {
+                        "@context": "http://schema.org",
+                        "@type": "ClaimReview",
+                        "claimReviewed": "Aristotle quote 'It is the mark of an educated mind to be able to entertain a thought without accepting it.'",
+                        "author": { "@type": "Organization", "name": "WordLift" },
+                        "datePublished": "2024-01-17",
+                        "reviewRating": {
+                          "@type": "Rating",
+                          "ratingValue": "5",
+                          "alternateName": "True",
+                          "bestRating": "5",
+                          "worstRating": "1"
+                        },
+                        "url": "https://fact-check.wordlift.io/review/aristotle-quote",
+                        "reviewBody": "The quote 'It is the mark of an educated mind to be able to entertain a thought without accepting it.' is correctly attributable to Aristotle. It has been found in multiple credible sources, including publications of academic texts, reputable quote repositories, and philosophical discussions.",
+                        "itemReviewed": {
+                          "@type": "CreativeWork",
+                          "url": ["https://www.azquotes.com/quote/10261", "https://philosiblog.com/2012/03/07/it-is-the-mark-of-an-educated-mind-to-be-able-to-entertain-a-thought-without-accepting-it/", "https://www.brainyquote.com/quotes/aristotle_100584", "https://www.goodreads.com/quotes/1629-it-is-the-mark-of-an-educated-mind-to-be", "https://www.socratic-method.com/philosophy-quote-meanings/aristotle-it-is-the-mark-of-an-educated-mind-to-be-able-to-entertain-a-thought-without-accepting-it"]
+                        }
+                      }
+  /graphql:
     post:
       tags:
-        - Agent
-      summary: Ask Request
-      description: >-
-        Interact with the WordLift Agent to process a message and receive an
-        AI-driven response.
-      operationId: ask_request_api_ask_post
+        - GraphQL
+      summary: Query
+      operationId: graphqlUsingPost
       requestBody:
+        description: body
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AskRequest'
+              $ref: '#/components/schemas/GraphqlRequest'
         required: true
       responses:
         '200':
-          description: Successful Response
+          description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AskResponse'
-        '422':
-          description: Validation Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPValidationError'
+                type: object
+                additionalProperties:
+                  type: object
+                  properties: {}
+        '201':
+          description: Created
+          content: {}
+        '401':
+          description: Unauthorized
+          content: {}
+        '403':
+          description: Forbidden
+          content: {}
+        '404':
+          description: Not Found
+          content: {}
+      x-codegen-request-body-name: body
       security:
-        - APIKeyHeader: []
+        - ApiKey: []
+  /microdata-to-jsonld:
+    get:
+      tags:
+        - Microdata
+      summary: Microdata to JSON-LD
+      description: 'Provided a URL, converts any microdata found on that URL to JSON-LD.'
+      operationId: microdataToJsonLd
+      parameters:
+        - name: u
+          in: query
+          description: The web page URL
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Found.
+          content:
+            application/ld+json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+        '401':
+          description: Authentication Failure
+        '500':
+          description: Server Error
+      security:
+        - ApiKey: []
+  /inspect:
+    get:
+      tags:
+        - Inspector
+      summary: Inspect
+      description: >-
+        Inspect a URL to perform a variety of tasks defined by the list of
+        applied filters.
+      operationId: getInspect
+      parameters:
+        - name: u
+          in: query
+          description: The URL to inspect
+          required: true
+          schema:
+            type: string
+          example: 'https://wordlift.io'
+        - name: f
+          in: query
+          description: >-
+            Filters to be applied on the result, if you want to apply multiple
+            filters they should be separated by comma
+          required: true
+          schema:
+            type: string
+            example: validator
+            enum:
+              - validator
+              - content-analysis
+              - mock-language-detection
+              - browser-response
+              - jena-graph
+              - links
+              - browser-response
+              - lingua-language-detection
+              - language-detection
+              - redlink-content-analysis
+              - summarize
+              - text
+              - validator
+              - xmltei
+              - classify
+          example: 'validator,content-analysis'
+        - name: classes
+          in: query
+          description: A list of categories to be provided for classify filter.
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InspectResponse'
+        '401':
+          description: Authentication Failure
+        '500':
+          description: Server Error
+      security:
+        - ApiKey: []
   /webasyncs:
     get:
       tags:
@@ -1054,234 +934,6 @@ paths:
           description: Authentication Failure
         '500':
           description: Server Error
-      security:
-        - ApiKey: []
-  /fact-check/score:
-    post:
-      summary: Submit a fact-checking request
-      operationId: submitFactCheck
-      tags:
-        - Fact Check
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                query:
-                  type: string
-                  example: >-
-                    Aristotele said 'It is the mark of an educated mind to be
-                    able to entertain a thought without accepting it.'
-      responses:
-        '200':
-          description: Fact-checking result
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  response:
-                    type: string
-                    example: |-
-                      {
-                        "@context": "http://schema.org",
-                        "@type": "ClaimReview",
-                        "claimReviewed": "Aristotle quote 'It is the mark of an educated mind to be able to entertain a thought without accepting it.'",
-                        "author": { "@type": "Organization", "name": "WordLift" },
-                        "datePublished": "2024-01-17",
-                        "reviewRating": {
-                          "@type": "Rating",
-                          "ratingValue": "5",
-                          "alternateName": "True",
-                          "bestRating": "5",
-                          "worstRating": "1"
-                        },
-                        "url": "https://fact-check.wordlift.io/review/aristotle-quote",
-                        "reviewBody": "The quote 'It is the mark of an educated mind to be able to entertain a thought without accepting it.' is correctly attributable to Aristotle. It has been found in multiple credible sources, including publications of academic texts, reputable quote repositories, and philosophical discussions.",
-                        "itemReviewed": {
-                          "@type": "CreativeWork",
-                          "url": ["https://www.azquotes.com/quote/10261", "https://philosiblog.com/2012/03/07/it-is-the-mark-of-an-educated-mind-to-be-able-to-entertain-a-thought-without-accepting-it/", "https://www.brainyquote.com/quotes/aristotle_100584", "https://www.goodreads.com/quotes/1629-it-is-the-mark-of-an-educated-mind-to-be", "https://www.socratic-method.com/philosophy-quote-meanings/aristotle-it-is-the-mark-of-an-educated-mind-to-be-able-to-entertain-a-thought-without-accepting-it"]
-                        }
-                      }
-  /classification/classify:
-    post:
-      tags:
-        - Classifications
-      summary: Create
-      description: Classify the text to provided categories
-      operationId: classifyUsingPost
-      parameters:
-        - name: lang
-          in: query
-          description: Language code
-          schema:
-            type: string
-            default: en
-        - name: multi_class
-          in: query
-          description: >-
-            When set to true the scores will be independent, each will fall
-            between 0 and 1
-          schema:
-            type: boolean
-            default: false
-      requestBody:
-        description: body
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ClassificationRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/ld+json:
-              schema:
-                $ref: '#/components/schemas/ClassificationResponse'
-        '201':
-          description: Created
-          content: {}
-        '401':
-          description: Unauthorized
-          content: {}
-        '403':
-          description: Forbidden
-          content: {}
-        '404':
-          description: Not Found
-          content: {}
-      x-codegen-request-body-name: body
-      security:
-        - ApiKey: []
-  /plugin/events:
-    get:
-      tags:
-        - Plugin Events
-      summary: List
-      description: List the events bound to the authenticated account.
-      operationId: listEvents
-      parameters:
-        - name: url
-          in: query
-          description: URLs to return
-          required: false
-          schema:
-            uniqueItems: true
-            type: array
-            items:
-              type: string
-        - name: date_greater_than
-          in: query
-          description: >-
-            Event datetime filter to return events with date greater than the
-            parameter
-          required: false
-          schema:
-            type: string
-            format: date-time
-        - name: date_less_than
-          in: query
-          description: >-
-            Event datetime filter to return events with date less than the
-            parameter
-          required: false
-          schema:
-            type: string
-            format: date-time
-        - name: cursor
-          in: query
-          description: The pagination cursor
-          required: false
-          schema:
-            type: string
-        - name: limit
-          in: query
-          description: The maximum number of results
-          required: false
-          schema:
-            type: integer
-            format: int32
-      responses:
-        '200':
-          description: Found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response1'
-        '401':
-          description: Authentication failure
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response1'
-      security:
-        - ApiKey: []
-    post:
-      tags:
-        - Plugin Events
-      summary: Create
-      description: Create an event
-      operationId: createEvent
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Request1'
-        required: true
-      responses:
-        '200':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-        '401':
-          description: Authentication failure
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-      security:
-        - ApiKey: []
-  /graphql:
-    post:
-      tags:
-        - GraphQL
-      summary: Query
-      operationId: graphqlUsingPost
-      requestBody:
-        description: body
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/GraphqlRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties:
-                  type: object
-                  properties: {}
-        '201':
-          description: Created
-          content: {}
-        '401':
-          description: Unauthorized
-          content: {}
-        '403':
-          description: Forbidden
-          content: {}
-        '404':
-          description: Not Found
-          content: {}
-      x-codegen-request-body-name: body
       security:
         - ApiKey: []
   /accounts:
@@ -2936,6 +2588,479 @@ paths:
       summary: Create
       tags:
         - Vector Search Questions
+  /entities:
+    get:
+      tags:
+        - Entities
+      summary: Get
+      description: Get entities with the provided ids.
+      operationId: getEntities
+      parameters:
+        - name: id
+          in: query
+          description: 'One or more ids, in the form of URLs.'
+          required: true
+          schema:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+              format: uri
+        - name: include_children
+          in: query
+          description: >-
+            Whether to return all the entities whose ids start with the provided
+            ids, by default false.
+          required: false
+          schema:
+            type: string
+            default: 'false'
+        - name: include_referenced
+          in: query
+          description: >-
+            Whether to return all the referenced entities (e.g. in
+            `schema:mentions`), by default false.
+          required: false
+          schema:
+            type: string
+            default: 'false'
+        - name: include_private
+          in: query
+          description: >-
+            Whether to return private properties, requires an authenticated
+            request, by default false.
+          required: false
+          schema:
+            type: string
+            default: 'false'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/ld+json:
+              schema:
+                type: string
+            application/rdf+xml:
+              schema:
+                type: string
+            text/turtle:
+              schema:
+                type: string
+        '412':
+          description: Invalid request parameters
+      security:
+        - ApiKey: []
+    put:
+      tags:
+        - Entities
+      summary: Update (or create)
+      description: Create or update entities by using the provided ids.
+      operationId: createOrUpdateEntities
+      requestBody:
+        content:
+          application/ld+json:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+          application/rdf+xml:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+          text/turtle:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+        required: true
+      responses:
+        '200':
+          description: Success
+        '412':
+          description: Invalid request parameters
+      security:
+        - ApiKey: []
+    post:
+      tags:
+        - Entities
+      summary: Create
+      description: Create new entities by automatically generating their id.
+      operationId: createEntities
+      requestBody:
+        content:
+          application/ld+json:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+          application/rdf+xml:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+          text/turtle:
+            schema:
+              type: string
+              description: 'The entity request, containing the actual semantic data.'
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/ld+json:
+              schema:
+                type: string
+            application/rdf+xml:
+              schema:
+                type: string
+            text/turtle:
+              schema:
+                type: string
+        '412':
+          description: Invalid request parameters
+      security:
+        - ApiKey: []
+    delete:
+      tags:
+        - Entities
+      summary: Delete
+      description: Delete entities with the provided ids.
+      operationId: deleteEntities
+      parameters:
+        - name: id
+          in: query
+          description: 'One or more ids, in the form of URLs.'
+          required: true
+          schema:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+              format: uri
+        - name: include_children
+          in: query
+          description: >-
+            Whether to delete all the entities whose ids start with the provided
+            ids, by default false.
+          required: false
+          schema:
+            type: string
+            default: 'false'
+        - name: include_referenced
+          in: query
+          description: >-
+            Whether to delete all the referenced entities (e.g. in
+            `schema:mentions`), by default false.
+          required: false
+          schema:
+            type: string
+            default: 'false'
+      responses:
+        '200':
+          description: Success
+        '412':
+          description: Invalid request parameters
+      security:
+        - ApiKey: []
+    patch:
+      tags:
+        - Entities
+      summary: Patch Entity
+      description: Patch entity
+      operationId: patchEntities
+      parameters:
+        - name: id
+          in: query
+          description: Entity id.
+          required: true
+          schema:
+            type: string
+            format: uri
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              type: array
+              description: 'The entity request, containing the actual semantic data.'
+              items:
+                $ref: '#/components/schemas/EntityPatchRequest'
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/ld+json:
+              schema:
+                type: string
+            application/rdf+xml:
+              schema:
+                type: string
+            text/turtle:
+              schema:
+                type: string
+        '412':
+          description: Invalid request parameters
+      security:
+        - ApiKey: []
+  /dataset/batch:
+    post:
+      tags:
+        - Dataset
+      summary: Create or update many
+      description: Create or update many entities in the Knowledge Graph.
+      operationId: createOrUpdateEntities_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              description: A list of requests
+              items:
+                $ref: '#/components/schemas/BatchRequest'
+        required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Authentication Failure
+        '404':
+          description: Not Found
+      security:
+        - ApiKey: []
+  /dataset:
+    post:
+      tags:
+        - Dataset
+      summary: Create or update one
+      description: Create or update an entity in the Knowledge Graph.
+      operationId: createOrUpdateEntity
+      parameters:
+        - name: uri
+          in: query
+          description: The entity's URI
+          required: true
+          schema:
+            type: string
+        - name: private
+          in: query
+          description: Whether the entity should be hidden from Linked Data and GraphQL
+          required: false
+          schema:
+            type: boolean
+            default: true
+          example: true
+      requestBody:
+        content:
+          application/ld+json:
+            schema:
+              type: string
+              description: The structured data as a JSON-LD representation
+        required: true
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Authentication Failure
+        '404':
+          description: Not Found
+      security:
+        - ApiKey: []
+    delete:
+      tags:
+        - Dataset
+      summary: Delete one
+      description: Delete an entity from the Knowledge Graph.
+      operationId: deleteEntity
+      parameters:
+        - name: uri
+          in: query
+          description: The URI of the entity to delete.
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Authentication Failure
+        '404':
+          description: Not Found
+      security:
+        - ApiKey: []
+  /autocomplete:
+    get:
+      tags:
+        - Autocomplete
+      summary: Get
+      description: >-
+        The autocomplete endpoint suggests entities from Linked Data that match
+        the provided query.
+      operationId: get
+      parameters:
+        - name: query
+          in: query
+          description: Autocomplete query
+          required: true
+          schema:
+            type: string
+        - name: language
+          in: query
+          description: '2-letter language code, e.g. ''en''.'
+          required: true
+          schema:
+            type: string
+        - name: scope
+          in: query
+          description: Scope
+          required: false
+          schema:
+            type: string
+            default: cloud
+            enum:
+              - cloud
+        - name: limit
+          in: query
+          description: Maximum number of results. By default 10.
+          required: false
+          schema:
+            type: string
+            default: '10'
+        - name: exclude
+          in: query
+          description: List of entity URIs to exclude.
+          required: false
+          schema:
+            uniqueItems: true
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/AutocompleteResult'
+        '401':
+          description: Authentication Failure
+        '404':
+          description: Not Found
+      security:
+        - ApiKey: []
+  /dataset/all:
+    delete:
+      tags:
+        - Dataset
+      summary: Delete all
+      description: Delete all the entities in the Knowledge Graph.
+      operationId: deleteAllEntities
+      responses:
+        '200':
+          description: Success
+        '401':
+          description: Authentication Failure
+        '404':
+          description: Not Found
+      security:
+        - ApiKey: []
+  /score:
+    post:
+      tags:
+        - SEO Scores
+      summary: Create
+      operationId: createSEOScore
+      requestBody:
+        description: body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: >-
+                    URL of the content to be analyzed. Mutually exclusive with
+                    text.
+                text:
+                  type: string
+                  description: >-
+                    A paragraph of text content to be analyzed. Mutually
+                    exclusive with URL.
+                keyword:
+                  type: string
+                  description: Keyword or query related to the content.
+                description_narrative:
+                  type: string
+                  description: Narrative description of the intent behind the query.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analyze:
+                    type: string
+                    example: '[{"M": 2, "T": 2, "O": 2}]'
+                    description: >-
+                      Traffic light system indicating the match. M for match, T
+                      for trustworthiness, O for overall score.
+        '400':
+          description: Bad request
+          content: {}
+        '401':
+          description: Unauthorized
+          content: {}
+        '500':
+          description: Internal server error
+          content: {}
+      security:
+        - ApiKey: []
+  /build:
+    post:
+      tags:
+        - Sitemap Generator
+      summary: Generate Sitemap
+      description: >
+        Generates a sitemap from a GraphQL query to WordLift KG. You must
+        provide a valid GraphQL query as the request body.
+      operationId: generateSitemap
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                  example: >-
+                    { foodEstablishments { name: string(name: "schema:name")
+                    url: string(name: "schema:url") }}
+                operationName:
+                  type: string
+                  example: Operations
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sitemap:
+                    type: string
+                    description: The generated sitemap in XML format.
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal Server Error
+      security:
+        - ApiKey: []
   /summarize:
     post:
       tags:
@@ -2995,1519 +3120,64 @@ paths:
       x-codegen-request-body-name: body
       security:
         - ApiKey: []
-  /microdata-to-jsonld:
-    get:
-      tags:
-        - Microdata
-      summary: Microdata to JSON-LD
-      description: 'Provided a URL, converts any microdata found on that URL to JSON-LD.'
-      operationId: microdataToJsonLd
-      parameters:
-        - name: u
-          in: query
-          description: The web page URL
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Found.
-          content:
-            application/ld+json:
-              schema:
-                type: object
-                additionalProperties:
-                  type: object
-        '401':
-          description: Authentication Failure
-        '500':
-          description: Server Error
-      security:
-        - ApiKey: []
-  /inspect:
-    get:
-      tags:
-        - Inspector
-      summary: Inspect
-      description: >-
-        Inspect a URL to perform a variety of tasks defined by the list of
-        applied filters.
-      operationId: getInspect
-      parameters:
-        - name: u
-          in: query
-          description: The URL to inspect
-          required: true
-          schema:
-            type: string
-          example: 'https://wordlift.io'
-        - name: f
-          in: query
-          description: >-
-            Filters to be applied on the result, if you want to apply multiple
-            filters they should be separated by comma
-          required: true
-          schema:
-            type: string
-            example: validator
-            enum:
-              - validator
-              - content-analysis
-              - mock-language-detection
-              - browser-response
-              - jena-graph
-              - links
-              - browser-response
-              - lingua-language-detection
-              - language-detection
-              - redlink-content-analysis
-              - summarize
-              - text
-              - validator
-              - xmltei
-              - classify
-          example: 'validator,content-analysis'
-        - name: classes
-          in: query
-          description: A list of categories to be provided for classify filter.
-          required: false
-          schema:
-            type: array
-            items:
-              type: string
-      responses:
-        '200':
-          description: Found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InspectResponse'
-        '401':
-          description: Authentication Failure
-        '500':
-          description: Server Error
-      security:
-        - ApiKey: []
-  /completions:
-    post:
-      description: >-
-        [GET with body
-        payload](https://opensource.zalando.com/restful-api-guidelines/#get-with-body)
-        - no resources created
-      operationId: createCompletion
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CompletionRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            text/plain:
-              schema:
-                type: string
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Create a completion
-      tags:
-        - Content Generation Completion
-  /content-generations:
-    get:
-      operationId: listContentGenerations
-      parameters:
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-        - description: Filter for the deleted flag
-          in: query
-          name: deleted
-          required: false
-          schema:
-            type: boolean
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageContentGeneration'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Content Generations
-    post:
-      operationId: createContentGeneration
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContentGenerationRequest'
-        required: true
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContentGeneration'
-          description: Created
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - Content Generations
-  /content-generations/renders:
-    post:
-      description: >-
-        [GET with body
-        payload](https://opensource.zalando.com/restful-api-guidelines/#get-with-body)
-        - no resources created
-      operationId: renderTemplate
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RenderRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            text/plain:
-              schema:
-                type: string
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Render
-      tags:
-        - Content Generation Renders
-  /content-generations/renders-collection:
-    post:
-      description: >-
-        [GET with body
-        payload](https://opensource.zalando.com/restful-api-guidelines/#get-with-body)
-        - no resources created
-      operationId: renderTemplateCollection
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/RenderRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: string
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Render
-      tags:
-        - Content Generation Renders
-  '/content-generations/{contentGenerationId}/fields':
-    get:
-      operationId: listFields
-      parameters:
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageField'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Content Generation Fields
-  '/content-generations/{contentGenerationId}/records':
-    get:
-      operationId: listRecords
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-        - description: Search query
-          in: query
-          name: q
-          required: false
-          schema:
-            type: string
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageRecord'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Content Generation Records
-    put:
-      operationId: updateRecords
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: Completion accepted
-          in: query
-          name: is_accepted
-          required: true
-          schema:
-            type: boolean
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateRecordsRequest'
-        required: true
-      responses:
-        '200':
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Content Generation Records
-  '/content-generations/{contentGenerationId}/records-collection':
-    put:
-      operationId: updateRecordsCollection
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/UpdateRecordRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Record'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Content Generation Records
-  '/content-generations/{contentGenerationId}/records-sse':
-    get:
-      operationId: listRecordsAsEvents
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List as Events
-      tags:
-        - Content Generation Records
-  '/content-generations/{contentGenerationId}/records.tsv':
-    get:
-      operationId: export
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            text/tsv:
-              schema:
-                type: array
-                items:
-                  type: string
-          description: OK
-      security:
-        - security_oauth2: []
-      tags:
-        - Content Generation Records Export
-  '/content-generations/{contentGenerationId}/records/{recordId}':
-    get:
-      operationId: getRecord
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The Record id.
-          in: path
-          name: recordId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Record'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Get
-      tags:
-        - Content Generation Records
-    put:
-      operationId: updateContentGenerationRecord
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The Record id.
-          in: path
-          name: recordId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Request3'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Record'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Content Generation Records
-  '/content-generations/{contentGenerationId}/stats':
-    get:
-      operationId: get4
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContentGenerationStats'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Get
-      tags:
-        - Content Generation Stats
-  '/content-generations/{contentGenerationId}/syncs':
-    post:
-      operationId: createSync1
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - Content Generation Syncs
-  '/content-generations/{contentGenerationId}/words':
-    get:
-      operationId: listWords
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - in: query
-          name: The cursor.
-          required: false
-          schema:
-            type: string
-        - in: query
-          name: The maximum number of results.
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageWord'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Content Generation Word biases
-    post:
-      operationId: createWord
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WordRequest'
-        required: true
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Word'
-          description: Created
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - Content Generation Word biases
-    put:
-      description: >-
-        Send a list of word biases for this prompt. Existing words will be
-        deleted.
-      operationId: createWords
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/WordRequest'
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Word'
-          description: Created
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update for prompt
-      tags:
-        - Content Generation Word biases
-  '/content-generations/{contentGenerationId}/words/imports':
-    put:
-      operationId: createWordsFromCSV
-      parameters:
-        - in: header
-          name: content-type
-          required: false
-          schema:
-            type: string
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          text/csv:
-            schema:
-              type: string
-        required: true
-      responses:
-        '204':
-          description: No Content
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update from CSV
-      tags:
-        - Content Generation Word biases
-  '/content-generations/{contentGenerationId}/words/{id}':
-    delete:
-      operationId: deleteWord
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The Word to delete.
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Created
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Delete
-      tags:
-        - Content Generation Word biases
-    put:
-      operationId: updateWord
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: contentGenerationId
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The Word bias to update.
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WordRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Word'
-          description: Updated
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Content Generation Word biases
-  '/content-generations/{from_content_generation_id}/duplicates':
-    post:
-      operationId: duplicateContentGeneration
-      parameters:
-        - description: The Content Generation id to duplicate from.
-          in: path
-          name: from_content_generation_id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContentGeneration'
-          description: Created
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Duplicate
-      tags:
-        - Content Generations
-  '/content-generations/{id}':
-    delete:
-      operationId: deleteContentGeneration
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Deleted
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Delete
-      tags:
-        - Content Generations
-    get:
-      operationId: getContentGeneration
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContentGeneration'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Get
-      tags:
-        - Content Generations
-    put:
-      operationId: updateContentGeneration
-      parameters:
-        - description: The Content Generation id.
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContentGenerationRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContentGeneration'
-          description: Update
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Content Generations
-  /fields:
-    post:
-      operationId: listFieldsForGraphQlQuery
-      requestBody:
-        content:
-          application/graphql:
-            schema:
-              type: string
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Field'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List for GraphQl Query
-      tags:
-        - Content Generation Fields
-  /graphql-query-presets:
-    get:
-      operationId: listPresets
-      parameters:
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PagePreset'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Content Generation Presets
-  /models:
-    get:
-      operationId: listModels
-      parameters:
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageModel'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      summary: List
-      tags:
-        - Content Generation Models
-  /questions-and-answers:
-    get:
-      operationId: getQuestionsAndAnswers
-      parameters:
-        - description: The account id.
-          in: query
-          name: account_id
-          required: false
-          schema:
-            type: integer
-            format: int64
-        - description: The webpage IRI
-          in: query
-          name: iri
-          required: false
-          schema:
-            type: string
-        - description: The smart content id.
-          in: query
-          name: smart_content_id
-          required: false
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/QuestionAndAnswer'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Get
-      tags:
-        - QuestionsAndAnswers
-    post:
-      operationId: createQuestionAndAnswer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuestionAndAnswerRequest'
-        required: true
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuestionAndAnswer'
-          description: Created
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - QuestionsAndAnswers
-  /questions-and-answers-collection:
-    delete:
-      operationId: deleteQuestionsAndAnswersCollection
-      parameters:
-        - in: query
-          name: smart_content_id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: OK
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Delete
-      tags:
-        - QuestionsAndAnswers
-    post:
-      operationId: createQuestionsAndAnswersCollection
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SmartContentRequest'
-        required: true
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SmartContent'
-          description: Created
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - QuestionsAndAnswers
-    put:
-      operationId: updateQuestionsAndAnswersCollection
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/QuestionAndAnswerRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/QuestionAndAnswer'
-          description: Found.
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - QuestionsAndAnswers
-  '/questions-and-answers/{id}':
-    delete:
-      operationId: deleteQuestionAndAnswer
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Delete
-      tags:
-        - QuestionsAndAnswers
-    put:
-      operationId: updateQuestionAndAnswer
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateQuestionAndAnswerRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/QuestionAndAnswer'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - QuestionsAndAnswers
-  /rules:
-    get:
-      operationId: listRules
-      parameters:
-        - description: The cursor
-          in: query
-          name: cursor
-          required: false
-          schema:
-            type: string
-        - description: The maximum number of results
-          in: query
-          name: limit
-          required: false
-          schema:
-            type: integer
-            default: 10
-        - description: 'The project id - if provided, must also provide the project type'
-          in: query
-          name: project_id
-          required: false
-          schema:
-            type: integer
-            format: int64
-        - description: 'The project type - if provided, must also provide the project id'
-          in: query
-          name: project_type
-          required: false
-          schema:
-            $ref: '#/components/schemas/ProjectType'
-        - description: The scope
-          in: query
-          name: scope
-          required: false
-          schema:
-            $ref: '#/components/schemas/Scope'
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PageRule'
-          description: Found.
-        '400':
-          description: Bad request
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: List
-      tags:
-        - Rules
-    post:
-      operationId: createRule
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RuleRequest'
-        required: true
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Rule'
-          description: Created
-        '400':
-          description: Bad request
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Create
-      tags:
-        - Rules
-  /rules-collection:
-    put:
-      operationId: updateRuleCollection
-      parameters:
-        - description: The project id
-          in: query
-          name: project_id
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The project type
-          in: query
-          name: project_type
-          required: true
-          schema:
-            $ref: '#/components/schemas/ProjectType'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/RuleRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Rule'
-          description: Found.
-        '400':
-          description: Bad request
-        '401':
-          description: Authentication Failure
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Rules
-  /rules/copies:
-    post:
-      operationId: copyRules
-      parameters:
-        - description: The project type
-          in: query
-          name: project_type
-          required: true
-          schema:
-            $ref: '#/components/schemas/ProjectType'
-        - description: The source Content Generation id.
-          in: query
-          name: from_project_id
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - description: The target Content Generation id.
-          in: query
-          name: to_project_id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '201':
-          description: Created
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Copy
-      tags:
-        - Rules
-  '/rules/{id}':
-    delete:
-      operationId: deleteRule
-      parameters:
-        - description: The id
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Delete
-      tags:
-        - Rules
-    put:
-      operationId: updateRule
-      parameters:
-        - description: The id
-          in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RuleRequest'
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Rule'
-          description: Found.
-        '401':
-          description: Authentication Failure
-        '404':
-          description: Not Found
-      security:
-        - security_oauth2: []
-      summary: Update
-      tags:
-        - Rules
-  /score:
-    post:
-      tags:
-        - SEO Scores
-      summary: Create
-      operationId: createSEOScore
-      requestBody:
-        description: body
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                url:
-                  type: string
-                  description: >-
-                    URL of the content to be analyzed. Mutually exclusive with
-                    text.
-                text:
-                  type: string
-                  description: >-
-                    A paragraph of text content to be analyzed. Mutually
-                    exclusive with URL.
-                keyword:
-                  type: string
-                  description: Keyword or query related to the content.
-                description_narrative:
-                  type: string
-                  description: Narrative description of the intent behind the query.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  analyze:
-                    type: string
-                    example: '[{"M": 2, "T": 2, "O": 2}]'
-                    description: >-
-                      Traffic light system indicating the match. M for match, T
-                      for trustworthiness, O for overall score.
-        '400':
-          description: Bad request
-          content: {}
-        '401':
-          description: Unauthorized
-          content: {}
-        '500':
-          description: Internal server error
-          content: {}
-      security:
-        - ApiKey: []
 components:
   schemas:
-    CreateEmbeddingsInput:
-      type: object
-      required:
-        - text
+    AskRequest:
       properties:
-        text:
+        message:
           type: string
-          nullable: false
-    BatchRequest:
-      required:
-        - model
-        - uri
-      type: object
-      properties:
-        uri:
-          type: string
-          description: The entity URI.
+          title: Message
         model:
           type: string
-        private:
+          title: Model
+          default: gpt-4o
+        security:
           type: boolean
-          description: Whether the entity should be hidden from Linked Data and GraphQL.
-          example: true
-      description: A request part of a batch.
-    EntityPatchRequest:
+          title: Security
+          default: false
       type: object
+      required:
+        - message
+      title: AskRequest
+    AskResponse:
       properties:
-        op:
+        response:
           type: string
-          description: 'The patch operation, example `add`.'
-          enum:
-            - add
-            - remove
-            - replace
-            - move
-            - copy
-            - test
-            - add
-            - remove
-            - replace
-        path:
-          type: string
-          description: >-
-            The property to apply the operation, JSONPath formatted (leading
-            slash) on, e.g. `/https://schema.org/image (note the leading slash).
-        value:
-          type: string
-    AutocompleteResult:
+          title: Response
       type: object
+      required:
+        - response
+      title: AskResponse
+    HTTPValidationError:
       properties:
-        id:
-          type: string
-          format: uri
-        labels:
-          type: array
+        detail:
           items:
-            type: string
-        descriptions:
+            $ref: '#/components/schemas/ValidationError'
           type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ValidationError:
+      properties:
+        loc:
           items:
-            type: string
-        types:
+            anyOf:
+              - type: string
+              - type: integer
           type: array
-          items:
-            type: string
-            format: url
-        urls:
-          type: array
-          items:
-            type: string
-            format: url
-        images:
-          type: array
-          description: A list of image URLs.
-          items:
-            type: string
-            description: A list of image URLs.
-            format: url
-        sameAss:
-          type: array
-          items:
-            type: string
-            format: url
-        scope:
+          title: Location
+        msg:
           type: string
-          enum:
-            - local
-            - network
-            - cloud
-        description:
+          title: Message
+        type:
           type: string
-        mainType:
-          type: string
-          description: Schema type slug
-        label:
-          type: string
-        value:
-          type: string
-        displayTypes:
-          type: string
+          title: Error Type
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
     Html:
       type: object
       properties:
@@ -4895,62 +3565,104 @@ components:
             default true.
           default: true
       description: The analysis request.
-    AskRequest:
+    ClassificationRequest:
+      title: ClassificationRequest
+      type: object
       properties:
-        message:
+        classes:
+          type: array
+          example:
+            - indian
+            - thai
+            - chinese
+            - italian
+          items:
+            type: string
+        text:
           type: string
-          title: Message
-        model:
+          example: >-
+            This dish is a deli egg-bacon-and-cheese-on-a-roll that has been
+            pasta-fied, fancified, fetishized and turned into an Italian
+            tradition that, like many inviolate Italian traditions, is actually
+            far less old than the Mayflower.
+    ClassificationResponse:
+      title: ClassificationResponse
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+        scores:
+          type: array
+          items:
+            type: number
+            format: float
+    CreateEmbeddingsInput:
+      type: object
+      required:
+        - text
+      properties:
+        text:
           type: string
-          title: Model
-          default: gpt-4o
-        security:
+          nullable: false
+    Json:
+      type: object
+    Request1:
+      type: object
+      properties:
+        source:
+          type: string
+        args:
+          $ref: '#/components/schemas/Json'
+        url:
+          type: string
+      description: The Event request
+    Event:
+      type: object
+      properties:
+        source:
+          type: string
+        args:
+          $ref: '#/components/schemas/Json'
+        url:
+          type: string
+        recorded_at:
+          type: string
+          format: date-time
+        account_id:
+          type: integer
+          format: int64
+    Response1:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        self:
+          type: string
+        next:
+          type: string
+        prev:
+          type: string
+        last:
+          type: string
+        first:
+          type: string
+    GraphqlRequest:
+      title: GraphqlRequest
+      type: object
+      properties:
+        query:
+          type: string
+    InspectResponse:
+      type: object
+      properties:
+        empty:
           type: boolean
-          title: Security
-          default: false
-      type: object
-      required:
-        - message
-      title: AskRequest
-    AskResponse:
-      properties:
-        response:
-          type: string
-          title: Response
-      type: object
-      required:
-        - response
-      title: AskResponse
-    HTTPValidationError:
-      properties:
-        detail:
-          items:
-            $ref: '#/components/schemas/ValidationError'
-          type: array
-          title: Detail
-      type: object
-      title: HTTPValidationError
-    ValidationError:
-      properties:
-        loc:
-          items:
-            anyOf:
-              - type: string
-              - type: integer
-          type: array
-          title: Location
-        msg:
-          type: string
-          title: Message
-        type:
-          type: string
-          title: Error Type
-      type: object
-      required:
-        - loc
-        - msg
-        - type
-      title: ValidationError
+      additionalProperties:
+        type: object
     WebAsync:
       type: object
       properties:
@@ -5016,89 +3728,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Entity1'
-    ClassificationRequest:
-      title: ClassificationRequest
-      type: object
-      properties:
-        classes:
-          type: array
-          example:
-            - indian
-            - thai
-            - chinese
-            - italian
-          items:
-            type: string
-        text:
-          type: string
-          example: >-
-            This dish is a deli egg-bacon-and-cheese-on-a-roll that has been
-            pasta-fied, fancified, fetishized and turned into an Italian
-            tradition that, like many inviolate Italian traditions, is actually
-            far less old than the Mayflower.
-    ClassificationResponse:
-      title: ClassificationResponse
-      type: object
-      properties:
-        labels:
-          type: array
-          items:
-            type: string
-        scores:
-          type: array
-          items:
-            type: number
-            format: float
-    Json:
-      type: object
-    Request1:
-      type: object
-      properties:
-        source:
-          type: string
-        args:
-          $ref: '#/components/schemas/Json'
-        url:
-          type: string
-      description: The Event request
-    Event:
-      type: object
-      properties:
-        source:
-          type: string
-        args:
-          $ref: '#/components/schemas/Json'
-        url:
-          type: string
-        recorded_at:
-          type: string
-          format: date-time
-        account_id:
-          type: integer
-          format: int64
-    Response1:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Event'
-        self:
-          type: string
-        next:
-          type: string
-        prev:
-          type: string
-        last:
-          type: string
-        first:
-          type: string
-    GraphqlRequest:
-      title: GraphqlRequest
-      type: object
-      properties:
-        query:
-          type: string
     Account:
       type: object
       properties:
@@ -7173,1104 +5802,103 @@ components:
           format: int32
       required:
         - applies_to
-    InspectResponse:
-      type: object
-      properties:
-        empty:
-          type: boolean
-      additionalProperties:
-        type: object
-    CompletionRequest:
-      type: object
-      description: A request for a completion.
-      properties:
-        frequency_penalty:
-          type: number
-          format: double
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 2
-          minimum: -2
-        logit_bias:
-          type: object
-          additionalProperties:
-            type: integer
-            format: int32
-        max_tokens:
-          type: integer
-          format: int32
-          minimum: 1
-        min_words:
-          type: integer
-          format: int32
-          minimum: 0
-        model_id:
-          type: integer
-          format: int64
-          minimum: 1
-        presence_penalty:
-          type: number
-          format: double
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 2
-          minimum: -2
-        prompt:
-          type: string
-        stop:
-          type: string
-        temperature:
-          type: number
-          format: double
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 2
-          minimum: 0
+    BatchRequest:
       required:
-        - prompt
-    ContentGeneration:
+        - model
+        - uri
       type: object
-      description: A Content Generation project.
       properties:
-        account_id:
-          type: integer
-          format: int64
-          description: The Account id bound to this Content Generation.
-        created_at:
+        uri:
           type: string
-          format: date-time
-          description: The create date-time.
-          readOnly: true
-        deleted:
+          description: The entity URI.
+        model:
+          type: string
+        private:
           type: boolean
-          default: false
-          description: True if the project has been deleted.
-        deleted_at:
+          description: Whether the entity should be hidden from Linked Data and GraphQL.
+          example: true
+      description: A request part of a batch.
+    EntityPatchRequest:
+      type: object
+      properties:
+        op:
           type: string
-          format: date-time
-          description: The delete date-time.
-          readOnly: true
-        graphql_query:
+          description: 'The patch operation, example `add`.'
+          enum:
+            - add
+            - remove
+            - replace
+            - move
+            - copy
+            - test
+            - add
+            - remove
+            - replace
+        path:
           type: string
           description: >-
-            The GraphQL query which will be used to import entity data from the
-            Knowledge Graph.
+            The property to apply the operation, JSONPath formatted (leading
+            slash) on, e.g. `/https://schema.org/image (note the leading slash).
+        value:
+          type: string
+    AutocompleteResult:
+      type: object
+      properties:
         id:
-          type: integer
-          format: int64
-          description: The unique id.
-          readOnly: true
-        max_tokens:
-          type: integer
-          format: int32
-          default: 64
-          description: The maximum number of tokens.
-          maximum: 2000
-          minimum: 0
-        min_words:
-          type: integer
-          format: int32
-          description: Minimum amount of words per completion
-        model_id:
-          type: integer
-          format: int64
-          default: 1
-          description: The model ID.
-          minimum: 1
-        modified_at:
           type: string
-          format: date-time
-          description: The last modified date-time.
-          readOnly: true
-        name:
-          type: string
-          description: The name.
-          maxLength: 250
-          minLength: 0
-        penalty:
-          type: number
-          format: double
-          default: 0.5
-          description: The penalty score.
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 1.9
-          minimum: 0.5
-        prompt_template:
-          type: string
-          description: The prompt template.
-        stop:
-          type: string
-          default: '###'
-          description: The stop sequence.
-        temperature:
-          type: number
-          format: double
-          default: 0.4
-          description: The temperature score.
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 0.8
-          minimum: 0.4
-        words_to_ignore:
+          format: uri
+        labels:
           type: array
-          description: Words to ignore when checking for words not in prompt.
           items:
             type: string
-            description: Words to ignore when checking for words not in prompt.
-          uniqueItems: true
-      required:
-        - account_id
-        - deleted
-        - graphql_query
-        - name
-    ContentGenerationRequest:
-      type: object
-      description: The Content Generation request.
-      properties:
-        account_id:
-          type: integer
-          format: int64
-          description: The account id bound to this content generation.
-        deleted:
-          type: boolean
-          default: false
-          description: The deleted flag.
-        graphql_query:
-          type: string
-          description: >-
-            The GraphQL query which will be used to import entity data from the
-            Knowledge Graph.
-        max_tokens:
-          type: integer
-          format: int32
-          default: 64
-          description: The maximum number of tokens.
-          maximum: 2000
-          minimum: 0
-        min_words:
-          type: integer
-          format: int32
-          default: 0
-          description: Minimum amount of words per completion.
-        model_id:
-          type: integer
-          format: int64
-          default: 1
-          description: The model ID.
-          minimum: 1
-        name:
-          type: string
-          description: The model name.
-          maxLength: 250
-          minLength: 0
-        penalty:
-          type: number
-          format: double
-          default: 0.5
-          description: The penalty score.
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 1.9
-          minimum: 0.5
-        prompt_template:
-          type: string
-          description: The prompt template.
-        stop:
-          type: string
-          default: '###'
-          description: The stop sequence.
-        temperature:
-          type: number
-          format: double
-          default: 0.4
-          description: The temperature score.
-          exclusiveMaximum: false
-          exclusiveMinimum: false
-          maximum: 0.8
-          minimum: 0.4
-        words_to_ignore:
+        descriptions:
           type: array
-          description: Words to ignore when checking for words not in prompt.
           items:
             type: string
-            description: Words to ignore when checking for words not in prompt.
-          uniqueItems: true
-      required:
-        - account_id
-        - graphql_query
-        - name
-    ContentGenerationStats:
-      type: object
-      description: Statistics about a Content Generation Project.
-      properties:
-        accepted:
-          type: integer
-          format: int64
-          description: The number of accepted records.
-        errors:
-          type: integer
-          format: int64
-          description: The number of records with errors.
-        total:
-          type: integer
-          format: int64
-          description: The total number of records.
-        valid:
-          type: integer
-          format: int64
-          description: The number of valid records.
-        warnings:
-          type: integer
-          format: int64
-          description: The number of records with warnings.
-    Field:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-    Json1:
-      type: object
-      description: The data from knowledge graph after applying the graphql query.
-      readOnly: true
-    LevelEnum:
-      type: string
-      description: The rule level.
-      enum:
-        - RECOMMENDED
-        - REQUIRED
-    Model:
-      type: object
-      description: A language model.
-      properties:
-        id:
-          type: integer
-          format: int64
-          description: The unique id.
-          readOnly: true
-        name:
-          type: string
-          description: The language model name.
-        system_prompt:
-          type: string
-          description: The system prompt for the model - chat models only.
-        token_margin:
-          type: integer
-          format: int32
-          description: The upper token margin for completions.
-          maximum: 30
-      required:
-        - name
-    PageContentGeneration:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
+        types:
           type: array
-          description: An array of objects.
           items:
-            $ref: '#/components/schemas/ContentGeneration'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PageField:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
+            type: string
+            format: url
+        urls:
           type: array
-          description: An array of objects.
           items:
-            $ref: '#/components/schemas/Field'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PageModel:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
+            type: string
+            format: url
+        images:
           type: array
-          description: An array of objects.
+          description: A list of image URLs.
           items:
-            $ref: '#/components/schemas/Model'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PagePreset:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
+            type: string
+            description: A list of image URLs.
+            format: url
+        sameAss:
           type: array
-          description: An array of objects.
           items:
-            $ref: '#/components/schemas/Preset'
-        last:
+            type: string
+            format: url
+        scope:
           type: string
-          description: The link to the last page.
-          nullable: true
-        next:
+          enum:
+            - local
+            - network
+            - cloud
+        description:
           type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
+        mainType:
           type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PageRecord:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
-          type: array
-          description: An array of objects.
-          items:
-            $ref: '#/components/schemas/Record'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PageRule:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
-          type: array
-          description: An array of objects.
-          items:
-            $ref: '#/components/schemas/Rule'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    PageWord:
-      type: object
-      description: A page object with links to move to other pages and the list of objects.
-      properties:
-        first:
-          type: string
-          description: The link to the first page.
-          nullable: true
-        items:
-          type: array
-          description: An array of objects.
-          items:
-            $ref: '#/components/schemas/Word'
-        last:
-          type: string
-          description: The link to the last page.
-          nullable: true
-        next:
-          type: string
-          description: The link to the next page or `null` if there's no page.
-          nullable: true
-        prev:
-          type: string
-          description: The link to the previous page or `null` if there's no page.
-          nullable: true
-        self:
-          type: string
-          description: The link to the current page.
-          nullable: true
-      required:
-        - first
-        - items
-        - last
-        - next
-        - prev
-        - self
-    Preset:
-      type: object
-      description: An array of objects.
-      properties:
-        body:
-          type: string
-          description: The predefined graphql query.
-        id:
-          type: integer
-          format: int64
+          description: Schema type slug
         label:
           type: string
-          description: The label of the preset.
-      required:
-        - body
-        - label
-    ProjectType:
-      type: string
-      description: 'The project type, if applicable.'
-      enum:
-        - SMART_CONTENT
-        - CONTENT_GENERATION
-    QuestionAndAnswer:
-      type: object
-      description: Generated Q&A content.
-      properties:
-        answer:
+        value:
           type: string
-          description: The generated answer.
-        created_at:
+        displayTypes:
           type: string
-          format: date-time
-          description: The create date-time.
-          readOnly: true
-        entity_gaps:
-          type: array
-          items:
-            type: string
-          uniqueItems: true
-        errors:
-          type: array
-          description: The set of errors found for the answer.
-          items:
-            $ref: '#/components/schemas/ValidationResult'
-          readOnly: true
-        id:
-          type: integer
-          format: int64
-          description: The unique id.
-          readOnly: true
-        iri:
-          type: string
-          description: The webpage IRI tied to this Q&A.
-        is_deleted:
-          type: boolean
-          default: false
-          description: The deleted flag.
-        is_published:
-          type: boolean
-          default: false
-          description: The published flag.
-        modified_at:
-          type: string
-          format: date-time
-          description: The last modified date-time.
-          readOnly: true
-        question:
-          type: string
-          description: The generated question.
-        smart_content_id:
-          type: integer
-          format: int64
-        url:
-          type: string
-          description: The webpage URL tied to this Q&A.
-        warnings:
-          type: array
-          description: The set of warnings found for the answer.
-          items:
-            $ref: '#/components/schemas/ValidationResult'
-          readOnly: true
-      required:
-        - iri
-        - url
-    QuestionAndAnswerRequest:
-      type: object
-      properties:
-        smartContentId:
-          type: integer
-          format: int64
-        webpageProperties:
-          $ref: '#/components/schemas/WebpageProperties'
-    Record:
-      type: object
-      properties:
-        completion:
-          type: string
-        content_generation_id:
-          type: integer
-          format: int64
-          description: The parent content generation id.
-          readOnly: true
-        data:
-          $ref: '#/components/schemas/Json1'
-        errors:
-          type: array
-          description: The set of errors found for record.
-          items:
-            $ref: '#/components/schemas/ValidationResult'
-          readOnly: true
-        has_upvote:
-          type: boolean
-          description: This indicates whether the user upvoted the completion.
-        id:
-          type: integer
-          format: int64
-        is_accepted:
-          type: boolean
-          description: This indicates whether the completion is accepted by the user.
-        modified_at:
-          type: string
-          format: date-time
-          description: The last modified date-time.
-          readOnly: true
-        not_in_prompt_words:
-          type: array
-          description: Words in completion that are not in the prompt.
-          items:
-            type: string
-            description: Words in completion that are not in the prompt.
-            readOnly: true
-          readOnly: true
-          uniqueItems: true
-        prompt:
-          type: string
-          description: The prompt.
-        repeated_words:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/WordRepetitionData'
-          description: Words in completion which are repeated.
-          readOnly: true
-        status:
-          type: string
-          description: >-
-            The status of the record, whether it's accepted, with errors, with
-            warnings or valid.
-          enum:
-            - accepted
-            - warnings
-            - errors
-            - valid
-          readOnly: true
-        validated_at:
-          type: string
-          format: date-time
-          description: The last validation date-time.
-          readOnly: true
-        warnings:
-          type: array
-          description: The set of errors found for record.
-          items:
-            $ref: '#/components/schemas/ValidationResult'
-          readOnly: true
-      required:
-        - content_generation_id
-        - has_upvote
-        - is_accepted
-        - prompt
-    RenderRequest:
-      type: object
-      description: A request to render a template using the provided data structure.
-      properties:
-        data:
-          $ref: '#/components/schemas/Json1'
-        template:
-          type: string
-          description: The liquid template.
-      required:
-        - data
-        - template
-    Request3:
-      type: object
-      properties:
-        completion:
-          type: string
-        has_upvote:
-          type: boolean
-          description: This indicates whether the user upvoted the completion.
-        is_accepted:
-          type: boolean
-          description: This indicates whether the completion is accepted by the user.
-        validated_at:
-          type: string
-          format: date-time
-          description: Validation time of the record - null to revalidate.
-      required:
-        - has_upvote
-        - is_accepted
-    Rule:
-      type: object
-      properties:
-        created_at:
-          type: string
-          format: date-time
-          description: The create date-time.
-          readOnly: true
-        description:
-          type: string
-          description: Description for the rule
-        fixes:
-          type: array
-          description: The list of fixes to apply when the rule validation fails.
-          items:
-            $ref: '#/components/schemas/ValidationFix'
-        id:
-          type: integer
-          format: int64
-        is_enabled:
-          type: boolean
-        level:
-          $ref: '#/components/schemas/LevelEnum'
-        modified_at:
-          type: string
-          format: date-time
-          description: The last modified date-time.
-          readOnly: true
-        name:
-          type: string
-          description: The rule name.
-        project_id:
-          type: integer
-          format: int64
-        project_type:
-          $ref: '#/components/schemas/ProjectType'
-        scope:
-          $ref: '#/components/schemas/Scope'
-        type:
-          type: string
-          description: 'The rule type, one of `field`, `word` or `code`. By default `field`.'
-        what_operand_lhs:
-          $ref: '#/components/schemas/WhatOperandLhs'
-        what_operand_rhs:
-          type: string
-          description: The right hand side operand for what condition.
-        what_operator:
-          $ref: '#/components/schemas/WhatOperator'
-        when_operand_lhs:
-          type: string
-          description: The left hand side  operand for when condition.
-        when_operand_rhs:
-          type: string
-          description: The right hand side operand for when condition.
-        when_operator:
-          $ref: '#/components/schemas/WhenOperator'
-      required:
-        - level
-        - name
-        - scope
-        - type
-        - what_operand_lhs
-        - what_operand_rhs
-        - what_operator
-        - when_operand_lhs
-        - when_operand_rhs
-        - when_operator
-    RuleRequest:
-      type: object
-      properties:
-        description:
-          type: string
-          description: Description for the rule
-        fixes:
-          type: array
-          description: The list of fixes to apply when the rule validation fails.
-          items:
-            $ref: '#/components/schemas/ValidationFix'
-        is_enabled:
-          type: boolean
-        level:
-          $ref: '#/components/schemas/LevelEnum'
-        name:
-          type: string
-          description: The rule name.
-        project_id:
-          type: integer
-          format: int64
-          description: 'The project id, if applicable.'
-        project_type:
-          $ref: '#/components/schemas/ProjectType'
-        scope:
-          $ref: '#/components/schemas/Scope'
-        type:
-          type: string
-          description: 'The rule type, one of `field`, `word` or `code`. By default `field`.'
-        what_operand_lhs:
-          $ref: '#/components/schemas/WhatOperandLhs'
-        what_operand_rhs:
-          type: string
-          description: The right hand side operand for what condition.
-        what_operator:
-          $ref: '#/components/schemas/WhatOperator'
-        when_operand_lhs:
-          type: string
-          description: The left hand side  operand for when condition.
-        when_operand_rhs:
-          type: string
-          description: The right hand side operand for when condition.
-        when_operator:
-          $ref: '#/components/schemas/WhenOperator'
-      required:
-        - level
-        - name
-        - scope
-        - type
-        - what_operand_lhs
-        - what_operand_rhs
-        - what_operator
-        - when_operand_lhs
-        - when_operand_rhs
-        - when_operator
-    Scope:
-      type: string
-      description: The rule scope.
-      enum:
-        - USER
-        - PROJECT
-    SmartContent:
-      type: object
-      description: A Smart Content project.
-      properties:
-        account_id:
-          type: integer
-          format: int64
-          description: The account id.
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          description: The create date-time.
-          readOnly: true
-        id:
-          type: integer
-          format: int64
-          description: The unique id.
-          readOnly: true
-        model_id:
-          type: integer
-          format: int64
-          default: 1
-          description: The model id.
-          minimum: 1
-      required:
-        - account_id
-    SmartContentRequest:
-      type: object
-      properties:
-        account_id:
-          type: integer
-          format: int64
-          description: The account id.
-          minimum: 1
-        model_id:
-          type: integer
-          format: int64
-          default: 1
-          description: The model id.
-          minimum: 1
-        rules:
-          type: array
-          items:
-            $ref: '#/components/schemas/RuleRequest'
-        webpage_properties:
-          type: array
-          items:
-            $ref: '#/components/schemas/WebpageProperties'
-      required:
-        - account_id
-    UpdateQuestionAndAnswerRequest:
-      type: object
-      properties:
-        answer:
-          type: string
-        question:
-          type: string
-    UpdateRecordRequest:
-      type: object
-      description: A request to update the properties of a record.
-      properties:
-        completion:
-          type: string
-        has_upvote:
-          type: boolean
-          description: Whether the user upvoted the completion.
-        id:
-          type: integer
-          format: int64
-        is_accepted:
-          type: boolean
-          description: Whether the completion is accepted by the user.
-      required:
-        - has_upvote
-        - id
-        - is_accepted
-    UpdateRecordsRequest:
-      type: object
-      description: A request to update the properties of multiple records.
-      properties:
-        validated_at:
-          type: string
-          format: date-time
-          description: The validation time of the record.
-    ValidationFix:
-      type: object
-      description: The list of fixes to apply when the rule validation fails.
-      properties:
-        type:
-          $ref: '#/components/schemas/ValidationTypeEnum'
-        what:
-          type: string
-        with:
-          type: string
-    ValidationResult:
-      type: object
-      description: The set of warnings found for the answer.
-      properties:
-        levelEnum:
-          $ref: '#/components/schemas/LevelEnum'
-        name:
-          type: string
-        result:
-          type: string
-          enum:
-            - PASS
-            - FAIL
-            - SKIP
-            - FIXED
-      readOnly: true
-    ValidationTypeEnum:
-      type: string
-      enum:
-        - FIND_AND_REPLACE
-        - OPEN_AI
-        - APPEND
-    WebpageProperties:
-      type: object
-      properties:
-        entities:
-          type: array
-          items:
-            type: string
-          uniqueItems: true
-        iri:
-          type: string
-        query:
-          type: string
-        url:
-          type: string
-      required:
-        - entities
-        - iri
-        - url
-    WhatOperandLhs:
-      type: string
-      description: The left hand side operand for what condition.
-      enum:
-        - EVERYWHERE
-        - FIRST_SENTENCE
-        - LAST_SENTENCE
-    WhatOperator:
-      type: string
-      description: The operator for what condition.
-      enum:
-        - CONTAINS
-        - DOESNT_CONTAIN
-        - ENDS_WITH
-        - REGEX
-        - REGEX_DOESNT_MATCH
-    WhenOperator:
-      type: string
-      description: The operator for when condition.
-      enum:
-        - ALWAYS
-        - EQUALS
-        - NOT_EQUALS
-    Word:
-      type: object
-      description: A Word bias.
-      properties:
-        bias:
-          type: integer
-          format: int32
-          description: The bias.
-        cluster:
-          type: string
-          description: The cluster of the word.
-          maxLength: 1000
-        content_generation_id:
-          type: integer
-          format: int64
-          description: The content generation id.
-          readOnly: true
-        created_at:
-          type: string
-          format: date-time
-          description: The create date-time.
-          readOnly: true
-        id:
-          type: integer
-          format: int64
-          description: The unique id.
-          readOnly: true
-        modified_at:
-          type: string
-          format: date-time
-          description: The last modified date-time.
-          readOnly: true
-        token_id:
-          type: string
-          description: The token id for the word.
-          maxLength: 1000
-        word:
-          type: string
-          description: The actual word.
-          maxLength: 1000
-      required:
-        - bias
-        - cluster
-        - content_generation_id
-        - token_id
-        - word
-    WordRepetitionData:
-      type: object
-      description: Words in completion which are repeated.
-      properties:
-        count:
-          type: integer
-          format: int32
-        repeated_in_same_sentence:
-          type: boolean
-      readOnly: true
-    WordRequest:
-      type: object
-      properties:
-        bias:
-          type: integer
-          format: int32
-          description: The bias.
-        word:
-          type: string
-          description: The actual word.
-          maxLength: 1000
-      required:
-        - bias
-        - word
+  securitySchemes:
+    APIKeyHeader:
+      type: apiKey
+      in: header
+      name: authorization
   parameters:
     page:
       name: page
@@ -8303,9 +5931,3 @@ components:
       schema:
         type: string
       description: Optional sort order (asc / desc) - default asc.
-  securitySchemes:
-    ApiKey:
-      type: apiKey
-      description: '`Key {your key}`'
-      name: Authorization
-      in: header
