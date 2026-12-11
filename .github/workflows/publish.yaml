@@ -10,6 +10,8 @@ jobs:
   generate:
     name: Generate TypeScript Client
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -42,9 +44,11 @@ jobs:
         run: python3 ./.bin/fix_operation_ids.py
 
       - name: Set VERSION from packageVersion
+        id: version
         run: |
           VERSION=$(jq -r '.packageVersion' config.json)
           echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Set Up Node.js
         uses: actions/setup-node@v4
@@ -87,6 +91,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
+          # The client the generate job just committed and tagged, not the
+          # commit that triggered the run (which still has the old client).
+          ref: ${{ needs.generate.outputs.version }}
           sparse-checkout: 'wordlift-client'
           sparse-checkout-cone-mode: false
 
