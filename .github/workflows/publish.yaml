@@ -36,11 +36,10 @@ jobs:
 
       # Merge the YAML files
       - name: Merge the yaml files
-        run: npx openapi-merge-cli --config ./openapi-merge.json
+        run: npx --yes openapi-merge-cli@1.3.2 --config ./openapi-merge.json
 
-      - name: Patch generated files
-        run: |
-          git apply -p1 .patches/1-fix-operation-id.patch
+      - name: Set stable operation ids
+        run: python3 ./.bin/fix_operation_ids.py
 
       - name: Set VERSION from packageVersion
         run: |
