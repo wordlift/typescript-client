@@ -6,6 +6,11 @@ on:
       - main
   workflow_dispatch:
 
+# One release at a time: concurrent runs would bump to the same version.
+concurrency:
+  group: publish-typescript-client
+  cancel-in-progress: false
+
 jobs:
   generate:
     name: Generate TypeScript Client
@@ -80,10 +85,13 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a $VERSION -m "Release version $VERSION"
           git add .
           git commit -m "Update client to version $VERSION [skip ci]" -a
-          git push --follow-tags origin main
+          # Tag the commit with the regenerated client (the publish job checks
+          # out this tag), not the one the run started from.
+          git tag -a $VERSION -m "Release version $VERSION"
+          # --atomic: the tag and main land together, or neither does.
+          git push --atomic --follow-tags origin main
 
   publish:
     name: Publish to npm
